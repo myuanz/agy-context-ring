@@ -1,0 +1,9 @@
+{
+  "name": "agy-context-ring-injector",
+  "version": "1.3.0-ring.1",
+  "type": "module",
+  "description": "Main-chat circular context-usage ring injector sidecar for agy-context-ring",
+  "author": "myuanz",
+  "license": "MIT",
+  "repository": "https://github.com/myuanz/agy-context-ring"
+}

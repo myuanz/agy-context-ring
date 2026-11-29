@@ -1,15 +1,19 @@
 {
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
-  "name": "context",
-  "displayName": "Context",
-  "version": "1.3.0",
-  "description": "Inspect live context window usage, prompt cache efficiency, and token breakdown across messages, tools, MCP schemas, rules, and skills.",
-  "author": "ahmetdotsh",
-  "homepage": "https://github.com/ahmetdotsh/agy-context",
-  "repository": "https://github.com/ahmetdotsh/agy-context",
+  "name": "agy-context-ring",
+  "displayName": "Context Ring",
+  "version": "1.3.0-ring.1",
+  "description": "Adds a compact circular context-usage ring next to the model selector in Antigravity's main chat UI, paired with a full live Context side-pane inspector.",
+  "author": {
+    "name": "myuanz",
+    "url": "https://github.com/myuanz"
+  },
+  "homepage": "https://github.com/myuanz/agy-context-ring",
+  "repository": "https://github.com/myuanz/agy-context-ring",
   "license": "MIT",
   "keywords": [
     "context",
+    "context-ring",
     "tokens",
     "prompt-cache",
     "mcp",

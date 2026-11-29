@@ -735,6 +735,34 @@
     });
   }
 
+  // ---------- Ring CDP Notice ----------
+  let ringBannerDismissed = false;
+  const ringBanner = $('ring-banner');
+  const ringBannerClose = $('ring-banner-close');
+  if (ringBannerClose && ringBanner) {
+    ringBannerClose.addEventListener('click', () => {
+      ringBannerDismissed = true;
+      ringBanner.classList.add('hidden');
+    });
+  }
+
+  async function pollRingStatus() {
+    if (!ringBanner || ringBannerDismissed) return;
+    try {
+      const f = window.sidecar?.fetch ? window.sidecar.fetch.bind(window.sidecar) : fetch;
+      const res = await f('/api/ring-status', { method: 'GET' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data?.status === 'no_cdp') {
+        ringBanner.classList.remove('hidden');
+      } else {
+        ringBanner.classList.add('hidden');
+      }
+    } catch {
+      // ignore
+    }
+  }
+
   // Initial boot
   (async () => {
     if (window.sidecar?.getWorkspaceUris) {
@@ -743,6 +771,10 @@
       } catch {}
     }
     await poll(true);
+    pollRingStatus();
+    setInterval(() => {
+      if (!document.hidden) pollRingStatus();
+    }, 8000);
     schedulePoll();
   })();
 })();

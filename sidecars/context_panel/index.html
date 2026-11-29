@@ -28,6 +28,14 @@
 
   <div id="panel" class="panel hidden" data-testid="context-panel">
     <main class="main">
+      <!-- Ring CDP Status Banner -->
+      <div id="ring-banner" class="ring-banner hidden" role="status">
+        <span class="ring-banner-text">
+          主界面上下文圆环未启用：需要携带 <code>--remote-debugging-port</code> 启动 Antigravity（如 <code>antigravity-hans --app</code>）。
+        </span>
+        <button type="button" id="ring-banner-close" class="ring-banner-close" aria-label="关闭提示" title="关闭提示">×</button>
+      </div>
+
       <!-- Summary Hero -->
       <section class="summary" aria-label="Context usage summary">
         <div class="summary-top">

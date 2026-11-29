@@ -6,9 +6,10 @@
  * and customization discovery at zero token / zero request cost.
  */
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   ID_RE,
   analyzeConversation,
@@ -17,7 +18,9 @@ import {
 } from './analyzer.mjs';
 
 const { SidecarApp, Response } = await import('sidecar_sdk').catch(() =>
-  import('/Users/ahmetsahin/.gemini/antigravity/lib/node_modules/sidecar_sdk/index.mjs')
+  import(
+    pathToFileURL(join(homedir(), '.gemini/antigravity/lib/node_modules/sidecar_sdk/index.mjs')).href
+  )
 );
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -111,6 +114,28 @@ app.api(
     }
 
     return { ...snap, etag };
+  },
+  'GET'
+);
+
+const RING_STATUS_FILE = join(
+  homedir(),
+  '.gemini/antigravity/sidecar_data/agy-context-ring/ring_status.json'
+);
+
+app.api(
+  '/api/ring-status',
+  () => {
+    try {
+      if (!existsSync(RING_STATUS_FILE)) return { status: 'inactive' };
+      const parsed = JSON.parse(readFileSync(RING_STATUS_FILE, 'utf-8'));
+      if (parsed.updatedAt && Date.now() - parsed.updatedAt > 20000) {
+        return { ...parsed, status: 'stale' };
+      }
+      return parsed;
+    } catch {
+      return { status: 'inactive' };
+    }
   },
   'GET'
 );

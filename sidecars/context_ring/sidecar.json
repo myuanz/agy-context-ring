@@ -1,0 +1,11 @@
+{
+  "command": "node",
+  "args": ["index.mjs"],
+  "restart_policy": "always",
+  "display_name": "Context Ring",
+  "description": "Injects a compact circular context-usage ring next to the model selector in Antigravity's main chat UI (requires CDP --remote-debugging-port).",
+  "has_web_ui": false,
+  "agent_permissions": {
+    "allows_user_interactions": false
+  }
+}
