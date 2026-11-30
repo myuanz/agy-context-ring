@@ -10,7 +10,6 @@
  * so the companion Context side-pane panel can display a gentle notice when CDP is unavailable.
  */
 
-import { execSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -63,19 +62,32 @@ function writeRingStatus(status, extra = {}) {
 }
 
 // ---------- CDP Port Discovery ----------
+function getDevToolsPortFile() {
+  if (process.env.AGY_PROFILE_DIR) {
+    return join(process.env.AGY_PROFILE_DIR, 'DevToolsActivePort');
+  }
+  const home = homedir();
+  if (process.platform === 'darwin') {
+    return join(home, 'Library/Application Support/Antigravity/DevToolsActivePort');
+  }
+  if (process.platform === 'win32') {
+    return join(process.env.APPDATA || join(home, 'AppData/Roaming'), 'Antigravity/DevToolsActivePort');
+  }
+  return join(process.env.XDG_CONFIG_HOME || join(home, '.config'), 'Antigravity/DevToolsActivePort');
+}
+
 function detectCdpPort() {
   if (explicitPort && Number.isFinite(explicitPort)) {
     return { port: explicitPort, explicit: true };
   }
   try {
-    const psOut = execSync('ps -eo args', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
-    for (const line of psOut.split('\n')) {
-      if (!/antigravity/i.test(line)) continue;
-      const m = line.match(/--remote-debugging-port=(\d+)/);
-      if (m) return { port: Number(m[1]), explicit: false };
+    const text = readFileSync(getDevToolsPortFile(), 'utf8');
+    const port = Number(text.split(/\r?\n/)[0]?.trim());
+    if (Number.isInteger(port) && port >= 1 && port <= 65535) {
+      return { port, explicit: false };
     }
   } catch {
-    // ignore
+    // ignore if DevToolsActivePort is missing or unreadable
   }
   return { port: null, explicit: false };
 }
